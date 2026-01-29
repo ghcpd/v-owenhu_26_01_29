@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import difflib
 import inspect
 from typing import TYPE_CHECKING, Any, Dict, List, Tuple, TypeVar, Union
 
@@ -107,6 +108,32 @@ class RuntimeParametersMixin(BaseModel):
         """
         for name, value in runtime_parameters.items():
             if name not in self.runtime_parameters_names:
+                pipeline = getattr(self, "pipeline", None)
+                if (
+                    pipeline is not None
+                    and hasattr(pipeline, "_logger")
+                    and pipeline._logger is not None
+                ):
+                    available_params = list(self.runtime_parameters_names.keys())
+                    suggestions = difflib.get_close_matches(
+                        name, available_params, n=3, cutoff=0.6
+                    )
+                    base_msg = (
+                        f"Unknown runtime parameter '{name}' provided to step "
+                        f"'{getattr(self, 'name', self.__class__.__name__)}'."
+                    )
+                    if suggestions:
+                        suggestion_text = ", ".join(suggestions)
+                        warning_msg = f"{base_msg} Did you mean: {suggestion_text}?"
+                    else:
+                        warning_msg = (
+                            f"{base_msg} Available runtime parameters: "
+                            f"{', '.join(available_params)}."
+                        )
+                    try:
+                        pipeline._logger.warning(warning_msg)
+                    except Exception:
+                        pass
                 continue
 
             attr = getattr(self, name)
