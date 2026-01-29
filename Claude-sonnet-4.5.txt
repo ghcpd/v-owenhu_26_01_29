@@ -1,0 +1,152 @@
+User: # Runtime Parameters Warning Feature
+
+## Background
+This is a minimal test case for a data processing pipeline framework. The framework allows users to configure pipeline steps with runtime parameters.
+
+## Problem Description
+When users provide runtime parameters to a pipeline step, if the parameter name contains a typo or is completely unknown, the system silently ignores it. This causes confusion because:
+- Users don't realize their parameter was ignored
+- The expected behavior doesn't occur  
+- Debugging becomes difficult as there's no feedback
+
+## Feature Request
+Implement a warning mechanism in the `RuntimeParametersMixin` class that:
+
+1. **Detects unknown parameters**: When `set_runtime_parameters()` receives a parameter name that doesn't exist in `runtime_parameters_names`
+2. **Provides helpful suggestions**: Use fuzzy string matching to suggest similar parameter names if the user likely made a typo
+3. **Shows available options**: If no close match is found, list all available runtime parameters
+4. **Context-aware**: Only log warnings when the step is part of a pipeline (i.e., `self.pipeline` exists and has a `_logger`)
+
+## Repository Structure
+```
+src/distilabel/mixins/runtime_parameters.py  # Main implementation file
+tests/unit/mixins/test_runtime_parameters.py  # Test file
+```
+
+## Your Task
+Modify `src/distilabel/mixins/runtime_parameters.py`:
+
+1. In the `set_runtime_parameters` method, when encountering an unknown parameter name:
+   - Check if `self.pipeline` exists
+   - If yes, find similar parameter names using fuzzy matching (Python standard library)
+   - Log a warning message via `self.pipeline._logger.warning()` that includes:
+     - The unknown parameter name
+     - The step name (`self.name`)
+     - Either suggested similar names OR all available parameters
+
+## Constraints
+- Do NOT change the existing behavior for valid parameters
+- Do NOT modify the test file
+- Only add warning logic for unknown parameters
+
+## Testing
+Run: `python -m pytest tests/unit/mixins/test_runtime_parameters.py -v`
+
+The tests in `TestRuntimeParametersWarning` class validate:
+- `test_warning_for_unknown_parameter`: Warning is logged for unknown parameters
+- `test_warning_suggests_close_match`: Warning suggests similar parameter names
+- `test_warning_shows_available_params_when_no_close_match`: Shows all available params when no match
+- `test_no_warning_without_pipeline`: No warning when step has no pipeline
+
+## Expected Outcome
+All 7 tests should pass.
+
+## Deliverables
+Modified `src/distilabel/mixins/runtime_parameters.py` with the warning feature implemented.
+
+
+GitHub Copilot: I'll help you implement the runtime parameters warning feature. Let me start by examining the current implementation and tests. 
+
+Read [](file:///d%3A/Bug%20Bash/API/case_26_01_29/Claude-sonnet-4.5/v-owenhu_26_01_29/feature_case/src/distilabel/mixins/runtime_parameters.py#1-1), lines 1 to 100
+
+Read [](file:///d%3A/Bug%20Bash/API/case_26_01_29/Claude-sonnet-4.5/v-owenhu_26_01_29/feature_case/tests/unit/mixins/test_runtime_parameters.py#1-1), lines 1 to 150
+
+Read [](file:///d%3A/Bug%20Bash/API/case_26_01_29/Claude-sonnet-4.5/v-owenhu_26_01_29/feature_case/src/distilabel/mixins/runtime_parameters.py#100-100), lines 100 to 178
+
+Read [](file:///d%3A/Bug%20Bash/API/case_26_01_29/Claude-sonnet-4.5/v-owenhu_26_01_29/feature_case/tests/unit/mixins/test_runtime_parameters.py#150-150), lines 150 to 194
+
+Now I understand the requirements. I need to:
+1. Add fuzzy string matching logic to detect typos
+2. Log warnings when unknown parameters are encountered and `self.pipeline` exists
+3. Suggest similar parameter names or list all available parameters
+
+Let me implement the warning feature in the `set_runtime_parameters` method: 
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Using "Replace String in File"
+
+
+```
+
+```
+Now let's run the tests to verify the implementation: 
+
+Configuring a Python Environment
+Completed with input: {
+  "resourcePath": "d:\\Bug Bash\\API\\case_26_01_29\\Claude-sonnet-4.5\\v-owenhu_26_01_29\\feature_case"
+}
+
+Creating a Virtual Environment
+Completed with input: {
+  "resourcePath": "d:\\Bug Bash\\API\\case_26_01_29\\Claude-sonnet-4.5\\v-owenhu_26_01_29\\feature_case"
+}
+
+Ran terminal command: cd "d:\Bug Bash\API\case_26_01_29\Claude-sonnet-4.5\v-owenhu_26_01_29\feature_case"; "D:/Bug Bash/API/case_26_01_29/Claude-sonnet-4.5/v-owenhu_26_01_29/.venv/Scripts/python.exe" -m pytest tests/unit/mixins/test_runtime_parameters.py -v
+
+Ran terminal command: cd "d:\Bug Bash\API\case_26_01_29\Claude-sonnet-4.5\v-owenhu_26_01_29\feature_case"; & "D:/Bug Bash/API/case_26_01_29/Claude-sonnet-4.5/v-owenhu_26_01_29/.venv/Scripts/python.exe" -m pytest tests/unit/mixins/test_runtime_parameters.py -v
+
+Installing pytest in Python 3.14.0 (.venv)
+Completed with input: {
+  "packageList": [
+    "pytest"
+  ],
+  "resourcePath": "d:\\Bug Bash\\API\\case_26_01_29\\Claude-sonnet-4.5\\v-owenhu_26_01_29\\feature_case"
+}
+
+Ran terminal command: cd "d:\Bug Bash\API\case_26_01_29\Claude-sonnet-4.5\v-owenhu_26_01_29\feature_case"; & "D:/Bug Bash/API/case_26_01_29/Claude-sonnet-4.5/v-owenhu_26_01_29/.venv/Scripts/python.exe" -m pytest tests/unit/mixins/test_runtime_parameters.py -v
+
+I need to install the package in editable mode: 
+
+Ran terminal command: cd "d:\Bug Bash\API\case_26_01_29\Claude-sonnet-4.5\v-owenhu_26_01_29\feature_case"; & "D:/Bug Bash/API/case_26_01_29/Claude-sonnet-4.5/v-owenhu_26_01_29/.venv/Scripts/python.exe" -m pip install -e .
+
+Ran terminal command: cd "d:\Bug Bash\API\case_26_01_29\Claude-sonnet-4.5\v-owenhu_26_01_29\feature_case"; & "D:/Bug Bash/API/case_26_01_29/Claude-sonnet-4.5/v-owenhu_26_01_29/.venv/Scripts/python.exe" -m pytest tests/unit/mixins/test_runtime_parameters.py -v
+
+Perfect! All 7 tests are passing. Let me verify the implementation by reviewing what I added: 
+
+Read [](file:///d%3A/Bug%20Bash/API/case_26_01_29/Claude-sonnet-4.5/v-owenhu_26_01_29/feature_case/src/distilabel/mixins/runtime_parameters.py#1-1), lines 1 to 60
+
+## Summary
+
+Successfully implemented the runtime parameters warning feature in src/distilabel/mixins/runtime_parameters.py. All 7 tests are passing.
+
+### Implementation Details
+
+**Added functionality:**
+
+1. **Imports**: Added `difflib` for fuzzy string matching
+2. **Warning detection**: Modified `set_runtime_parameters()` to detect unknown parameters and trigger warnings when `self.pipeline` exists
+3. **Helper method**: Added `_warn_unknown_parameter()` that:
+   - Uses `difflib.get_close_matches()` with 0.6 cutoff to find similar parameter names
+   - Suggests close matches with "Did you mean..." message
+   - Lists all available parameters when no close match is found
+   - Logs warnings via `self.pipeline._logger.warning()`
+
+**Test Results:**
+- ✅ `test_runtime_parameters_names` - Existing functionality preserved
+- ✅ `test_get_runtime_parameters_info` - Existing functionality preserved  
+- ✅ `test_set_runtime_parameters` - Existing functionality preserved
+- ✅ `test_warning_for_unknown_parameter` - Warnings logged for unknown parameters
+- ✅ `test_warning_suggests_close_match` - Similar names suggested for typos
+- ✅ `test_warning_shows_available_params_when_no_close_match` - All params listed when no match
+- ✅ `test_no_warning_without_pipeline` - No warning when pipeline doesn't exist
+
+The implementation maintains backward compatibility while adding helpful feedback to users when they make typos in parameter names.
+
+Made changes.
