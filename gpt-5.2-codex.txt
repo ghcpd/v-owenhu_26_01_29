@@ -1,0 +1,107 @@
+User: # Runtime Parameters Warning Feature
+
+## Background
+This is a minimal test case for a data processing pipeline framework. The framework allows users to configure pipeline steps with runtime parameters.
+
+## Problem Description
+When users provide runtime parameters to a pipeline step, if the parameter name contains a typo or is completely unknown, the system silently ignores it. This causes confusion because:
+- Users don't realize their parameter was ignored
+- The expected behavior doesn't occur  
+- Debugging becomes difficult as there's no feedback
+
+## Feature Request
+Implement a warning mechanism in the `RuntimeParametersMixin` class that:
+
+1. **Detects unknown parameters**: When `set_runtime_parameters()` receives a parameter name that doesn't exist in `runtime_parameters_names`
+2. **Provides helpful suggestions**: Use fuzzy string matching to suggest similar parameter names if the user likely made a typo
+3. **Shows available options**: If no close match is found, list all available runtime parameters
+4. **Context-aware**: Only log warnings when the step is part of a pipeline (i.e., `self.pipeline` exists and has a `_logger`)
+
+## Repository Structure
+```
+src/distilabel/mixins/runtime_parameters.py  # Main implementation file
+tests/unit/mixins/test_runtime_parameters.py  # Test file
+```
+
+## Your Task
+Modify `src/distilabel/mixins/runtime_parameters.py`:
+
+1. In the `set_runtime_parameters` method, when encountering an unknown parameter name:
+   - Check if `self.pipeline` exists
+   - If yes, find similar parameter names using fuzzy matching (Python standard library)
+   - Log a warning message via `self.pipeline._logger.warning()` that includes:
+     - The unknown parameter name
+     - The step name (`self.name`)
+     - Either suggested similar names OR all available parameters
+
+## Constraints
+- Do NOT change the existing behavior for valid parameters
+- Do NOT modify the test file
+- Only add warning logic for unknown parameters
+
+## Testing
+Run: `python -m pytest tests/unit/mixins/test_runtime_parameters.py -v`
+
+The tests in `TestRuntimeParametersWarning` class validate:
+- `test_warning_for_unknown_parameter`: Warning is logged for unknown parameters
+- `test_warning_suggests_close_match`: Warning suggests similar parameter names
+- `test_warning_shows_available_params_when_no_close_match`: Shows all available params when no match
+- `test_no_warning_without_pipeline`: No warning when step has no pipeline
+
+## Expected Outcome
+All 7 tests should pass.
+
+## Deliverables
+Modified `src/distilabel/mixins/runtime_parameters.py` with the warning feature implemented.
+
+
+GitHub Copilot: Read [](file:///d%3A/Bug%20Bash/API/case_26_01_29/gpt-5.2-codex/v-owenhu_26_01_29/feature_case/src/distilabel/mixins/runtime_parameters.py)
+
+Read [](file:///d%3A/Bug%20Bash/API/case_26_01_29/gpt-5.2-codex/v-owenhu_26_01_29/feature_case/tests/unit/mixins/test_runtime_parameters.py)
+
+Using "Apply Patch"
+
+
+```
+
+```
+
+
+Configuring a Python Environment
+Completed with input: {
+  "resourcePath": "d:/Bug Bash/API/case_26_01_29/gpt-5.2-codex/v-owenhu_26_01_29/feature_case"
+}
+
+Creating a Virtual Environment
+Completed with input: {
+  "resourcePath": "d:/Bug Bash/API/case_26_01_29/gpt-5.2-codex/v-owenhu_26_01_29/feature_case"
+}
+
+Ran terminal command: "D:/Bug Bash/API/case_26_01_29/gpt-5.2-codex/v-owenhu_26_01_29/.venv/Scripts/python.exe" -m pytest tests/unit/mixins/test_runtime_parameters.py -v
+
+Ran terminal command: & "D:/Bug Bash/API/case_26_01_29/gpt-5.2-codex/v-owenhu_26_01_29/.venv/Scripts/python.exe" -m pytest tests/unit/mixins/test_runtime_parameters.py -v
+
+Installing pytest in Python 3.14.0 (.venv)
+Completed with input: {
+  "packageList": [
+    "pytest"
+  ],
+  "resourcePath": "d:/Bug Bash/API/case_26_01_29/gpt-5.2-codex/v-owenhu_26_01_29/feature_case"
+}
+
+Ran terminal command: & "D:/Bug Bash/API/case_26_01_29/gpt-5.2-codex/v-owenhu_26_01_29/.venv/Scripts/python.exe" -m pytest tests/unit/mixins/test_runtime_parameters.py -v
+
+Ran terminal command: & "D:/Bug Bash/API/case_26_01_29/gpt-5.2-codex/v-owenhu_26_01_29/.venv/Scripts/python.exe" -m pytest feature_case/tests/unit/mixins/test_runtime_parameters.py -v
+
+Ran terminal command: & "D:/Bug Bash/API/case_26_01_29/gpt-5.2-codex/v-owenhu_26_01_29/.venv/Scripts/python.exe" -m pip install -e feature_case
+
+Ran terminal command: & "D:/Bug Bash/API/case_26_01_29/gpt-5.2-codex/v-owenhu_26_01_29/.venv/Scripts/python.exe" -m pytest feature_case/tests/unit/mixins/test_runtime_parameters.py -v
+
+Updated warning logic for unknown runtime parameters with fuzzy suggestions and available-params fallback in src/distilabel/mixins/runtime_parameters.py.
+
+Tests run:
+- `python -m pytest test_runtime_parameters.py -v`
+
+Result: 7 passed (with existing Pydantic warnings).
+
+Made changes.
