@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import inspect
+from difflib import get_close_matches
 from typing import TYPE_CHECKING, Any, Dict, List, Tuple, TypeVar, Union
 
 from pydantic import BaseModel, Field, PrivateAttr
@@ -107,6 +108,7 @@ class RuntimeParametersMixin(BaseModel):
         """
         for name, value in runtime_parameters.items():
             if name not in self.runtime_parameters_names:
+                self._warn_unknown_runtime_parameter(name)
                 continue
 
             attr = getattr(self, name)
@@ -122,6 +124,31 @@ class RuntimeParametersMixin(BaseModel):
 
             setattr(self, name, value)
             self._runtime_parameters[name] = value
+
+    def _warn_unknown_runtime_parameter(self, name: str) -> None:
+        pipeline = getattr(self, "pipeline", None)
+        logger = getattr(pipeline, "_logger", None) if pipeline is not None else None
+        if logger is None:
+            return
+
+        available_params = list(self.runtime_parameters_names.keys())
+        suggestions = get_close_matches(name, available_params, n=3, cutoff=0.6)
+        step_name = getattr(self, "name", self.__class__.__name__)
+
+        if suggestions:
+            suggestion_text = ", ".join(suggestions)
+            message = (
+                f"Unknown runtime parameter '{name}' for step '{step_name}'. "
+                f"Did you mean: {suggestion_text}?"
+            )
+        else:
+            available_text = ", ".join(available_params) if available_params else "(none)"
+            message = (
+                f"Unknown runtime parameter '{name}' for step '{step_name}'. "
+                f"Available runtime parameters: {available_text}."
+            )
+
+        logger.warning(message)
 
 
 def _is_runtime_parameter(field: "FieldInfo") -> Tuple[bool, bool]:
