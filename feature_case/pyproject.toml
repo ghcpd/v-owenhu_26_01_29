@@ -1,0 +1,19 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "distilabel"
+description = "AI Feedback (AIF) framework - Minimal test case for runtime parameters warning"
+requires-python = ">=3.9"
+license = "MIT"
+version = "1.0.1"
+dependencies = [
+    "pydantic >= 2.0",
+]
+
+[project.optional-dependencies]
+tests = ["pytest >= 7.4.0"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/distilabel"]
