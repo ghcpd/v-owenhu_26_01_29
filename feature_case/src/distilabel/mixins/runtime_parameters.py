@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import inspect
+import difflib
 from typing import TYPE_CHECKING, Any, Dict, List, Tuple, TypeVar, Union
 
 from pydantic import BaseModel, Field, PrivateAttr
@@ -105,8 +106,29 @@ class RuntimeParametersMixin(BaseModel):
             runtime_parameters: A dictionary containing the values of the runtime parameters
                 to set.
         """
+        runtime_parameters_names = self.runtime_parameters_names
+        pipeline_logger = None
+        if getattr(self, "pipeline", None) is not None:
+            pipeline_logger = getattr(self.pipeline, "_logger", None)  # type: ignore
+        step_name = getattr(self, "name", self.__class__.__name__)
+
         for name, value in runtime_parameters.items():
-            if name not in self.runtime_parameters_names:
+            if name not in runtime_parameters_names:
+                if pipeline_logger is not None:
+                    available_params = list(runtime_parameters_names.keys())
+                    suggestions = difflib.get_close_matches(
+                        name, available_params, n=3, cutoff=0.6
+                    )
+                    if suggestions:
+                        pipeline_logger.warning(
+                            f"Unknown runtime parameter '{name}' provided to step '{step_name}'. "
+                            f"Did you mean: {', '.join(suggestions)}?"
+                        )
+                    else:
+                        pipeline_logger.warning(
+                            f"Unknown runtime parameter '{name}' provided to step '{step_name}'. "
+                            f"Available runtime parameters: {', '.join(available_params)}"
+                        )
                 continue
 
             attr = getattr(self, name)

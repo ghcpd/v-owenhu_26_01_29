@@ -1,0 +1,157 @@
+User: # Runtime Parameters Warning Feature
+
+## Background
+This is a minimal test case for a data processing pipeline framework. The framework allows users to configure pipeline steps with runtime parameters.
+
+## Problem Description
+When users provide runtime parameters to a pipeline step, if the parameter name contains a typo or is completely unknown, the system silently ignores it. This causes confusion because:
+- Users don't realize their parameter was ignored
+- The expected behavior doesn't occur  
+- Debugging becomes difficult as there's no feedback
+
+## Feature Request
+Implement a warning mechanism in the `RuntimeParametersMixin` class that:
+
+1. **Detects unknown parameters**: When `set_runtime_parameters()` receives a parameter name that doesn't exist in `runtime_parameters_names`
+2. **Provides helpful suggestions**: Use fuzzy string matching to suggest similar parameter names if the user likely made a typo
+3. **Shows available options**: If no close match is found, list all available runtime parameters
+4. **Context-aware**: Only log warnings when the step is part of a pipeline (i.e., `self.pipeline` exists and has a `_logger`)
+
+## Repository Structure
+```
+src/distilabel/mixins/runtime_parameters.py  # Main implementation file
+tests/unit/mixins/test_runtime_parameters.py  # Test file
+```
+
+## Your Task
+Modify `src/distilabel/mixins/runtime_parameters.py`:
+
+1. In the `set_runtime_parameters` method, when encountering an unknown parameter name:
+   - Check if `self.pipeline` exists
+   - If yes, find similar parameter names using fuzzy matching (Python standard library)
+   - Log a warning message via `self.pipeline._logger.warning()` that includes:
+     - The unknown parameter name
+     - The step name (`self.name`)
+     - Either suggested similar names OR all available parameters
+
+## Constraints
+- Do NOT change the existing behavior for valid parameters
+- Do NOT modify the test file
+- Only add warning logic for unknown parameters
+
+## Testing
+Run: `python -m pytest tests/unit/mixins/test_runtime_parameters.py -v`
+
+The tests in `TestRuntimeParametersWarning` class validate:
+- `test_warning_for_unknown_parameter`: Warning is logged for unknown parameters
+- `test_warning_suggests_close_match`: Warning suggests similar parameter names
+- `test_warning_shows_available_params_when_no_close_match`: Shows all available params when no match
+- `test_no_warning_without_pipeline`: No warning when step has no pipeline
+
+## Expected Outcome
+All 7 tests should pass.
+
+## Deliverables
+Modified `src/distilabel/mixins/runtime_parameters.py` with the warning feature implemented.
+
+
+GitHub Copilot: Created 4 todos
+
+Read [](file:///d%3A/Bug%20Bash/API/case_26_01_29/goldeneye-secondary/v-owenhu_26_01_29/feature_case/src/distilabel/mixins/runtime_parameters.py)
+
+Read [](file:///d%3A/Bug%20Bash/API/case_26_01_29/goldeneye-secondary/v-owenhu_26_01_29/feature_case/tests/unit/mixins/test_runtime_parameters.py)
+
+Read [](file:///d%3A/Bug%20Bash/API/case_26_01_29/goldeneye-secondary/v-owenhu_26_01_29/feature_case/pyproject.toml)
+
+Starting: *Examine tests expectations* (2/4)
+
+Starting: *Implement warning logic* (3/4)
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Using "Replace String in File"
+
+Using "Replace String in File"
+
+
+```
+
+```
+
+
+Read [](file:///d%3A/Bug%20Bash/API/case_26_01_29/goldeneye-secondary/v-owenhu_26_01_29/feature_case/src/distilabel/mixins/runtime_parameters.py)
+
+Starting: *Run targeted pytest* (4/4)
+
+Ran terminal command: cd /d "D:\Bug Bash\API\case_26_01_29\goldeneye-secondary\v-owenhu_26_01_29\feature_case"; python -m pytest tests/unit/mixins/test_runtime_parameters.py -v
+
+Ran terminal command: Set-Location -Path "D:\Bug Bash\API\case_26_01_29\goldeneye-secondary\v-owenhu_26_01_29\feature_case"; python -m pytest tests\unit\mixins\test_runtime_parameters.py -v
+
+Completed: *Run targeted pytest* (4/4)
+
+## ✅ Runtime Parameters Warning Feature implemented
+
+### 🔧 Key changes (runtime_parameters.py)
+- Added **fuzzy matching** via stdlib `difflib.get_close_matches` (cutoff `0.6`) to suggest likely parameter names.
+- **Warns only when context-aware**: logs through `self.pipeline._logger.warning` if `self.pipeline` exists and exposes `_logger`.
+- **Helpful messaging**:
+  - If close matches found: `"Did you mean: ..."`.
+  - If none: `"Available runtime parameters: ..."`.
+- **Step context included**: uses `self.name` when available, otherwise falls back to the class name.
+- **Valid parameters behavior unchanged**; unknown params are still ignored functionally, but now produce user-visible warnings when possible.
+
+```python
+import inspect
+import difflib
+...
+
+    def set_runtime_parameters(self, runtime_parameters: Dict[str, Any]) -> None:
+        ...
+        runtime_parameters_names = self.runtime_parameters_names
+        pipeline_logger = None
+        if getattr(self, "pipeline", None) is not None:
+            pipeline_logger = getattr(self.pipeline, "_logger", None)  # type: ignore
+        step_name = getattr(self, "name", self.__class__.__name__)
+
+        for name, value in runtime_parameters.items():
+            if name not in runtime_parameters_names:
+                if pipeline_logger is not None:
+                    available_params = list(runtime_parameters_names.keys())
+                    suggestions = difflib.get_close_matches(
+                        name, available_params, n=3, cutoff=0.6
+                    )
+                    if suggestions:
+                        pipeline_logger.warning(
+                            f"Unknown runtime parameter '{name}' provided to step '{step_name}'. "
+                            f"Did you mean: {', '.join(suggestions)}?"
+                        )
+                    else:
+                        pipeline_logger.warning(
+                            f"Unknown runtime parameter '{name}' provided to step '{step_name}'. "
+                            f"Available runtime parameters: {', '.join(available_params)}"
+                        )
+                continue
+            ...
+```
+
+### 🧪 Test results
+- ✅ `python -m pytest test_runtime_parameters.py -v`
+  - All **7 tests passed**, including:
+    - `test_warning_for_unknown_parameter`
+    - `test_warning_suggests_close_match`
+    - `test_warning_shows_available_params_when_no_close_match`
+    - `test_no_warning_without_pipeline`
+- ⚠️ Pydantic deprecation warnings observed (existing; not caused by this change).
+
+### 📁 Files touched
+- runtime_parameters.py (added `difflib` import and warning logic)
+
+> 💡 Nested mixins will also emit warnings if they themselves have a `pipeline._logger`; otherwise they remain silent, preserving current behavior.
+
+Made changes.
