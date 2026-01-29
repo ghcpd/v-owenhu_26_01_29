@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import difflib
 import inspect
 from typing import TYPE_CHECKING, Any, Dict, List, Tuple, TypeVar, Union
 
@@ -105,8 +106,37 @@ class RuntimeParametersMixin(BaseModel):
             runtime_parameters: A dictionary containing the values of the runtime parameters
                 to set.
         """
+        runtime_parameters_names = self.runtime_parameters_names
+        available_names = sorted(runtime_parameters_names.keys())
+
+        def _maybe_warn_unknown_runtime_parameter(unknown_name: str) -> None:
+            pipeline = getattr(self, "pipeline", None)
+            if pipeline is None:
+                return
+
+            logger = getattr(pipeline, "_logger", None)
+            if logger is None or not hasattr(logger, "warning"):
+                return
+
+            suggestions = difflib.get_close_matches(
+                unknown_name, available_names, n=3, cutoff=0.6
+            )
+
+            if suggestions:
+                logger.warning(
+                    f"Unknown runtime parameter '{unknown_name}' provided to step '{self.name}'. "
+                    f"Did you mean: {', '.join(suggestions)}?"
+                )
+                return
+
+            logger.warning(
+                f"Unknown runtime parameter '{unknown_name}' provided to step '{self.name}'. "
+                f"Available runtime parameters: {', '.join(available_names)}"
+            )
+
         for name, value in runtime_parameters.items():
-            if name not in self.runtime_parameters_names:
+            if name not in runtime_parameters_names:
+                _maybe_warn_unknown_runtime_parameter(name)
                 continue
 
             attr = getattr(self, name)
